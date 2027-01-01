@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>提醒 // 信号接入</title>
+  <link rel="stylesheet" href="alert.css" />
+</head>
+<body>
+  <main class="hud" id="hud">
+    <div class="hud__grid" aria-hidden="true"></div>
+    <div class="hud__scan" aria-hidden="true"></div>
+    <div class="hud__noise" aria-hidden="true"></div>
+
+    <header class="hud__head">
+      <span class="tag">◤ <span data-i18n="aTagHead">提醒系统</span> <b>v2.4</b></span>
+      <span class="incoming"><i class="dot"></i><span data-i18n="aIncoming">信号接入</span></span>
+    </header>
+
+    <section class="hud__body">
+      <div class="timestamp">
+        <span class="timestamp__time" id="clock">09:00</span>
+        <span class="timestamp__zone" data-i18n="aLocalTime">本地时间</span>
+      </div>
+
+      <h1 class="title" id="title">喝水提醒</h1>
+      <p class="sub" id="sub">循环协议 ▸ 每 60 分钟</p>
+
+      <div class="meter">
+        <div class="meter__track"><div class="meter__fill" id="meter"></div></div>
+        <div class="meter__meta">
+          <span><span data-i18n="aTagLabel">标签</span> ▸ <b id="tag">--</b></span>
+          <span><span data-i18n="aModeLabel">模式</span> ▸ <b id="mode">每日</b></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="hud__actions">
+      <button class="btn btn--ghost" id="snooze" type="button">
+        <span class="btn__key">[S]</span>
+        <span class="btn__label" data-i18n="aSnooze">稍后 10 分钟</span>
+      </button>
+      <button class="btn btn--primary" id="done" type="button">
+        <span class="btn__key">[↵]</span>
+        <span class="btn__label" data-i18n="aDone">完成确认</span>
+      </button>
+    </footer>
+
+    <div class="hud__foot">
+      <span><span data-i18n="aSerial">编号</span> <b id="serial">--</b></span>
+      <span class="caret">_</span>
+    </div>
+
+    <div class="hud__overlay" id="overlay" aria-hidden="true">
+      <div class="overlay__line" id="overlayLine">信号已确认</div>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="alert.js"></script>
+</body>
+</html>

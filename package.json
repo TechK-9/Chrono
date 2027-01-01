@@ -1,0 +1,17 @@
+{
+  "name": "chrono",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrono（时序）- 本地提醒终端（Tauri + Rust）",
+  "scripts": {
+    "dev": "serve src -l 5173",
+    "preview": "serve src -l 5173",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "serve": "^14.2.4"
+  }
+}

@@ -1,0 +1,271 @@
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("fonts/NotoSansSC-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("fonts/NotoSansSC-500.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Orbitron";
+  src: url("fonts/Orbitron.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono.ttf") format("truetype");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --bg: #03060b;
+  --cyan: #2ff3ff;
+  --cyan-dim: rgba(47, 243, 255, 0.35);
+  --cyan-faint: rgba(47, 243, 255, 0.1);
+  --amber: #ffb84d;
+  --text: #d7f1f7;
+  --dim: #6d8a9b;
+  --digits: "Orbitron", "JetBrains Mono", monospace;
+  --mono: "JetBrains Mono", monospace;
+  --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: transparent;
+  color: var(--text);
+  font-family: var(--sans);
+  overflow: hidden;
+  user-select: none;
+}
+
+.cd {
+  position: relative;
+  display: flex;
+  height: 100%;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid rgba(47, 243, 255, 0.25);
+  border-radius: 0.875rem;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 120% at 50% -30%, rgba(20, 70, 90, 0.4), transparent 70%),
+    var(--bg);
+  cursor: grab;
+}
+
+.cd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(47, 243, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 243, 255, 0.035) 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 90%);
+}
+
+.cd:active { cursor: grabbing; }
+
+.cd__close {
+  position: absolute;
+  top: 0.3125rem;
+  right: 0.4375rem;
+  z-index: 2;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  color: var(--dim);
+  background: rgba(3, 6, 11, 0.5);
+  border: 1px solid rgba(47, 243, 255, 0.2);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cd__close:hover {
+  color: #ff5470;
+  border-color: rgba(255, 84, 112, 0.5);
+  background: rgba(255, 84, 112, 0.12);
+}
+
+.cd__list {
+  flex: 1;
+  min-width: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-right: 1.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cyan-dim) transparent;
+}
+
+.cd__list::-webkit-scrollbar { height: 0.1875rem; }
+.cd__list::-webkit-scrollbar-thumb { background: rgba(47, 243, 255, 0.2); }
+
+.cd-item {
+  --accent: #2ff3ff;
+  --accent-dim: rgba(47, 243, 255, 0.35);
+  --accent-faint: rgba(47, 243, 255, 0.08);
+  --accent-glow: rgba(47, 243, 255, 0.4);
+  position: relative;
+  flex: 0 0 14.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.4375rem 0.625rem 0.4375rem 0.9375rem;
+  border: 1px solid var(--accent-faint);
+  border-radius: 0.625rem;
+  background: linear-gradient(160deg, var(--accent-faint), rgba(3, 6, 11, 0.4) 55%);
+}
+
+.cd-item.level-important {
+  --accent: #ffb84d;
+  --accent-dim: rgba(255, 184, 77, 0.4);
+  --accent-faint: rgba(255, 184, 77, 0.09);
+  --accent-glow: rgba(255, 184, 77, 0.45);
+}
+
+.cd-item.level-critical {
+  --accent: #ff2b3d;
+  --accent-dim: rgba(255, 43, 61, 0.45);
+  --accent-faint: rgba(255, 43, 61, 0.1);
+  --accent-glow: rgba(255, 43, 61, 0.55);
+}
+
+.cd-item::before {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 0.5rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  background: var(--accent);
+  box-shadow: 0 0 0.5rem var(--accent);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.cd-item.is-off { opacity: 0.55; }
+.cd-item.is-off::before { background: var(--dim); box-shadow: none; }
+
+.cd-item__top {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+
+.cd-item__title {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-item__tag {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border: 1px solid var(--accent-dim);
+  border-radius: 0.25rem;
+  padding: 0 0.1875rem;
+}
+
+.cd-item__mid {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3125rem;
+  margin-top: 0.125rem;
+  white-space: nowrap;
+}
+
+.cd-item__value,
+.cd-item__extra-value {
+  font-family: "JetBrains Mono", var(--mono);
+  font-size: 3.125rem;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: 0;
+  color: #eafeff;
+  text-shadow: 0 0 0.875rem var(--accent-glow);
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-item__unit,
+.cd-item__extra-unit {
+  font-family: var(--sans);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-shadow: 0 0 0.75rem var(--accent-glow);
+}
+
+.cd-item__extra-value { color: #cdeff5; }
+
+.cd-item__bottom {
+  margin-top: 0.1875rem;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-item.is-due .cd-item__value {
+  color: var(--amber);
+  text-shadow: 0 0 0.75rem rgba(255, 184, 77, 0.5);
+}
+
+.cd__empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  color: var(--dim);
+  text-align: center;
+}
+
+.cd__empty.is-hidden { display: none; }
+
+.cd__empty-sig {
+  font-family: var(--digits);
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  color: rgba(47, 243, 255, 0.35);
+}
+
+.cd__empty-hint {
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+}
+
+/* 单任务窗口：外框跟随任务等级 */
+body[data-level="important"] .cd { border-color: rgba(255, 184, 77, 0.4); }
+body[data-level="critical"] .cd { border-color: rgba(255, 43, 61, 0.5); }

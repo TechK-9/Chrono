@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Chrono 主窗口默认权限",
+  "windows": ["main", "alert-*", "confirm", "countdown", "countdown-*"],
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chrono // 提醒终端</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span class="brand__name">Chrono</span>
+      </div>
+
+      <nav class="nav" aria-label="侧边导航">
+        <div class="nav__group" data-i18n="viewGroup">视图</div>
+        <div class="nav__list" id="viewNav">
+          <button type="button" class="nav__item is-active" data-view="all">
+            <span class="nav__label" data-i18n="viewAll">全部提醒</span>
+            <span class="nav__count" data-count="all">0</span>
+          </button>
+          <button type="button" class="nav__item" data-view="today">
+            <span class="nav__label" data-i18n="viewToday">今天</span>
+            <span class="nav__count" data-count="today">0</span>
+          </button>
+          <button type="button" class="nav__item" data-view="upcoming">
+            <span class="nav__label" data-i18n="viewUpcoming">即将触发</span>
+            <span class="nav__count" data-count="upcoming">0</span>
+          </button>
+        </div>
+
+        <div class="nav__group nav__group--space" data-i18n="tagGroup">标签</div>
+        <div class="nav__list nav__tags" id="filters"></div>
+
+        <button type="button" class="nav__item nav__newtag" id="newTagBtn">
+          <span class="nav__plus" aria-hidden="true">＋</span>
+          <span class="nav__label" data-i18n="newTag">新建标签</span>
+        </button>
+        <form class="tag-create is-hidden" id="tagCreateForm" autocomplete="off">
+          <input id="tagCreateInput" type="text" maxlength="12" placeholder="标签名称，回车确认" data-i18n-ph="tagNamePh" aria-label="标签名称" />
+        </form>
+      </nav>
+
+      <div class="sidebar__foot">
+        <button type="button" class="settings-open" id="settingsBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z" />
+          </svg>
+          <span data-i18n="settings">设置</span>
+        </button>
+        <div class="side-uptime" id="uptime">运行时长 00:00:00</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main__scroll">
+        <header class="page-head">
+          <div class="page-head__left">
+            <div class="page-title-row">
+              <h1 id="viewTitle">全部提醒</h1>
+              <span class="page-count" id="count">0</span>
+            </div>
+            <p class="page-sub">
+              <span id="panelDate">--月--日 周-</span>
+              <i class="sep">·</i><span data-i18n="localRunning">本地调度运行中</span>
+              <i class="sep">·</i><span class="mono" id="clock">--:--:--</span>
+            </p>
+          </div>
+          <button type="button" class="btn-primary" id="newBtn">
+            <span class="btn-primary__plus" aria-hidden="true">＋</span><span data-i18n="newReminder">新建提醒</span>
+          </button>
+        </header>
+
+        <section class="next-card" id="nextCard" title="">
+          <div class="next-card__info" id="nextUp">
+            <span class="next-card__label" data-i18n="nextLabel">下一次触发</span>
+            <span class="next-card__value" id="nextUpValue">暂无待触发提醒</span>
+          </div>
+          <span class="next-card__cd mono" id="nextCd">--:--:--</span>
+        </section>
+
+        <section class="board" aria-label="提醒列表">
+          <ul class="list" id="list"></ul>
+          <div class="empty is-hidden" id="empty">
+            <div class="empty__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8" /><path d="M12 9.5v3.8l2.4 1.4" /><path d="M9 2.5h6" />
+              </svg>
+            </div>
+            <span class="empty__sig">暂无提醒</span>
+            <span class="empty__hint">在下方输入任务名称，回车即可快速创建</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="main__dock">
+        <form class="quickbar" id="quickForm" autocomplete="off">
+          <input id="quickTitle" type="text" placeholder="快速输入任务名称，回车创建…" data-i18n-ph="quickPh" maxlength="40" aria-label="提醒名称" />
+          <select id="quickKind" aria-label="提醒模式">
+            <option value="daily" data-i18n="qDaily">每天</option>
+            <option value="every30" data-i18n="qEvery30">每 30 分</option>
+            <option value="every60" data-i18n="qEvery60">每 1 小时</option>
+            <option value="once" data-i18n="qOnce">今天</option>
+          </select>
+          <input id="quickTime" type="time" value="09:00" aria-label="提醒时间" />
+          <button type="submit" class="quickbar__add" data-i18n="add">添加</button>
+          <button type="button" class="quickbar__more" id="quickMore" title="按当前设置详细配置" data-i18n-title="moreSetup" aria-label="详细设置">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h8M16 7h4M4 17h4M12 17h8" /><circle cx="14" cy="7" r="2" /><circle cx="10" cy="17" r="2" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal is-hidden" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="modal__backdrop" id="modalBackdrop"></div>
+    <div class="modal__card">
+      <div class="modal__head">
+        <div>
+          <h2 id="formTitle">新建提醒</h2>
+          <p class="modal__sub" data-i18n="modalSub">配置触发时间、重复规则与提醒行为</p>
+        </div>
+        <button class="modal__close" id="modalClose" type="button" aria-label="关闭" data-i18n-aria="close">✕</button>
+      </div>
+
+      <form id="form" class="form" autocomplete="off">
+        <div class="field">
+          <span class="field__label" data-i18n="fTitle">标题</span>
+          <input id="fTitle" name="title" type="text" placeholder="例如：喝水、站立拉伸、提交周报" data-i18n-ph="fTitlePh" required maxlength="40" aria-label="提醒标题" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <span class="field__label" data-i18n="fKind">重复模式</span>
+            <select id="fKind" name="kind" aria-label="重复模式">
+              <option value="once" data-i18n="kindOnce">一次性</option>
+              <option value="daily" selected data-i18n="kindDaily">每天</option>
+              <option value="weekly" data-i18n="kindWeekly">每周</option>
+              <option value="monthly" data-i18n="kindMonthly">每月</option>
+              <option value="every" data-i18n="kindEvery">固定间隔</option>
+              <option value="window" data-i18n="kindWindow">时段内重复</option>
+            </select>
+          </div>
+          <div class="field field--tag">
+            <span class="field__label" data-i18n="fTag">标签</span>
+            <select id="fTag" name="tag" aria-label="标签">
+              <option value="" data-i18n="noTag">无标签</option>
+              <option value="工作" data-i18n="tag_工作">工作</option>
+              <option value="健康" data-i18n="tag_健康">健康</option>
+              <option value="学习" data-i18n="tag_学习">学习</option>
+              <option value="生活" data-i18n="tag_生活">生活</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips" id="chips">
+          <button type="button" class="chip" data-kind="every" data-every="30" data-unit="min" data-i18n="chipEvery30">每 30 分钟</button>
+          <button type="button" class="chip" data-kind="every" data-every="1" data-unit="hour" data-i18n="chipEvery60">每 1 小时</button>
+          <button type="button" class="chip" data-kind="daily" data-time="09:00" data-i18n="chipDaily9">每天 09:00</button>
+          <button type="button" class="chip" data-kind="daily" data-time="21:00" data-i18n="chipDaily21">每天 21:00</button>
+          <button type="button" class="chip" data-kind="weekly" data-time="09:00" data-weekdays="1,2,3,4,5" data-i18n="chipWorkdays">工作日 09:00</button>
+        </div>
+
+        <div class="row">
+          <div class="field" id="timeField">
+            <span class="field__label" data-i18n="fTime">时间</span>
+            <input id="fTime" name="time" type="time" step="1" value="09:00" aria-label="提醒时间" />
+          </div>
+          <div class="field is-hidden" id="dateField">
+            <span class="field__label" data-i18n="fDate">日期</span>
+            <input id="fDate" name="date" type="date" aria-label="提醒日期" />
+          </div>
+          <div class="field is-hidden" id="monthdayField">
+            <span class="field__label" data-i18n="fMonthday">每月几号</span>
+            <input id="fMonthday" name="monthday" type="number" min="1" max="31" value="1" aria-label="每月几号" />
+          </div>
+          <div class="field is-hidden" id="everyField">
+            <span class="field__label" data-i18n="fEvery">间隔</span>
+            <div class="inline">
+              <input id="fEvery" name="every" type="number" min="1" max="1440" value="60" aria-label="间隔数值" />
+              <select id="fUnit" name="unit" aria-label="间隔单位">
+                <option value="min" data-i18n="unitMinute">分钟</option>
+                <option value="hour" data-i18n="unitHour">小时</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field is-hidden" id="weekdayField">
+          <span class="field__label" data-i18n="fWeekday">星期</span>
+          <div class="weekdays" id="weekdays">
+            <button type="button" class="wd" data-day="1">一</button>
+            <button type="button" class="wd" data-day="2">二</button>
+            <button type="button" class="wd" data-day="3">三</button>
+            <button type="button" class="wd" data-day="4">四</button>
+            <button type="button" class="wd" data-day="5">五</button>
+            <button type="button" class="wd" data-day="6">六</button>
+            <button type="button" class="wd" data-day="0">日</button>
+          </div>
+        </div>
+
+        <div class="row row--3 is-hidden" id="windowField">
+          <div class="field">
+            <span class="field__label" data-i18n="fStart">开始</span>
+            <input id="fStart" name="startTime" type="time" step="1" value="09:00" aria-label="时段开始" />
+          </div>
+          <div class="field">
+            <span class="field__label" data-i18n="fEnd">结束</span>
+            <input id="fEnd" name="endTime" type="time" step="1" value="18:00" aria-label="时段结束" />
+          </div>
+          <div class="field">
+            <span class="field__label" data-i18n="fWinEvery">间隔（分钟）</span>
+            <input id="fWinEvery" name="winEvery" type="number" min="1" max="720" value="60" aria-label="时段内间隔分钟" />
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary>
+            <span data-i18n="advanced">高级选项</span>
+            <em data-i18n="advancedHint">等级 / 截止 / 暂停 / 倒计时</em>
+          </summary>
+          <div class="settings">
+            <div class="settings__row">
+              <span class="settings__label" data-i18n="levelLabel">等级</span>
+              <div class="settings__control level-pick" role="radiogroup" aria-label="任务等级">
+                <button type="button" class="level-opt is-on" data-level="normal" aria-pressed="true" data-i18n="levelNormal">普通</button>
+                <button type="button" class="level-opt" data-level="important" aria-pressed="false" data-i18n="levelImportant">重要</button>
+                <button type="button" class="level-opt" data-level="critical" aria-pressed="false" data-i18n="levelCritical">非常重要</button>
+              </div>
+            </div>
+            <div class="settings__row">
+              <span class="settings__label" data-i18n="untilLabel">截止日期</span>
+              <div class="settings__control">
+                <label class="check">
+                  <input type="checkbox" id="fNoUntil" checked />
+                  <span class="check__box" aria-hidden="true"></span>
+                  <span class="check__text" data-i18n="noUntil">无截止日期</span>
+                </label>
+                <input id="fUntil" name="until" type="date" aria-label="截止日期" class="is-hidden" />
+              </div>
+            </div>
+            <div class="settings__row">
+              <span class="settings__label" data-i18n="pauseUntilLabel">暂停至</span>
+              <div class="settings__control settings__control--grow">
+                <input id="fPause" name="pausedUntil" type="datetime-local" aria-label="暂停至" />
+              </div>
+            </div>
+            <div class="settings__row">
+              <span class="settings__label" data-i18n="cdLabel">倒计时</span>
+              <div class="settings__control">
+                <label class="check">
+                  <input type="checkbox" id="fCountdown" />
+                  <span class="check__box" aria-hidden="true"></span>
+                  <span class="check__text" data-i18n="showCountdown">显示倒计时</span>
+                </label>
+                <div class="cd-opt__unit">
+                  <span data-i18n="maxUnit">最大单位</span>
+                  <select id="fCountUnit" aria-label="倒计时最大单位">
+                    <option value="month" data-i18n="unitMonth">月</option>
+                    <option value="day" selected data-i18n="unitDay">天</option>
+                    <option value="hour" data-i18n="unitHour">小时</option>
+                    <option value="minute" data-i18n="unitMinute">分钟</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="form__actions">
+          <button class="cancel" id="cancelEdit" type="button" data-i18n="cancel">取消</button>
+          <button class="launch" id="launchBtn" type="submit">
+            <span>建立提醒</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal is-hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal__backdrop" id="settingsBackdrop"></div>
+    <div class="modal__card modal__card--sm">
+      <div class="modal__head">
+        <div>
+          <h2 id="settingsTitle" data-i18n="settings">设置</h2>
+          <p class="modal__sub" data-i18n="settingsSub">通用偏好与数据管理</p>
+        </div>
+        <button class="modal__close" id="settingsClose" type="button" aria-label="关闭" data-i18n-aria="close">✕</button>
+      </div>
+
+      <div class="settings-body">
+        <div class="set-row set-row--col">
+          <div class="set-row__info">
+            <span class="set-row__title" data-i18n="langLabel">语言</span>
+            <span class="set-row__desc" data-i18n="langDesc">选择界面显示语言</span>
+          </div>
+          <div class="level-pick lang-pick" role="radiogroup" aria-label="Language">
+            <button type="button" class="level-opt is-on" data-lang="zh" aria-pressed="true">简体中文</button>
+            <button type="button" class="level-opt" data-lang="en" aria-pressed="false">English</button>
+          </div>
+        </div>
+
+        <div class="set-row" id="autostartRow">
+          <div class="set-row__info">
+            <span class="set-row__title" data-i18n="autostart">开机自启</span>
+            <span class="set-row__desc" data-i18n="autostartDesc">登录系统后自动在后台运行</span>
+          </div>
+          <button type="button" class="set-switch side-toggle" id="autostartBtn" aria-pressed="true">
+            <em class="set-switch__state">已开启</em>
+            <span class="switch" aria-hidden="true"><i class="switch__thumb"></i></span>
+          </button>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row__info">
+            <span class="set-row__title" data-i18n="testAlertTitle">提醒弹窗预览</span>
+            <span class="set-row__desc" data-i18n="testAlertDesc">预览到点弹出的独立提醒窗口</span>
+          </div>
+          <button type="button" class="set-btn" id="testAlert" data-i18n="testAlertBtn">预览</button>
+        </div>
+
+        <div class="set-row">
+          <div class="set-row__info">
+            <span class="set-row__title" data-i18n="dataLabel">数据备份</span>
+            <span class="set-row__desc" data-i18n="dataDesc">将提醒导出为 JSON，或从备份文件恢复</span>
+          </div>
+          <div class="set-data-btns">
+            <button type="button" class="set-btn" id="exportBtn" data-i18n="exportBtn">导出 JSON</button>
+            <button type="button" class="set-btn" id="importBtn" data-i18n="importBtn">导入 JSON</button>
+          </div>
+        </div>
+        <input id="importFile" type="file" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </div>
+
+  <div class="card-menu is-hidden" id="cardMenu" role="menu" aria-label="任务操作"></div>
+
+  <div class="alert-layer is-hidden" id="alertLayer" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+    <div class="alert-card">
+      <div class="alert-card__head">
+        <span class="alert-card__tag"><i class="alert-card__dot"></i><span data-i18n="alertBadge">到点提醒</span></span>
+        <span class="alert-card__clock" id="alertClock">--:--</span>
+      </div>
+      <div class="alert-card__body">
+        <p class="alert-card__meta" id="alertMeta">循环提醒</p>
+        <h2 class="alert-card__title" id="alertTitle">提醒</h2>
+      </div>
+      <div class="alert-card__actions">
+        <button class="alert-btn" type="button" data-snooze="5">稍后 5 分</button>
+        <button class="alert-btn" type="button" data-snooze="10">稍后 10 分</button>
+        <button class="alert-btn" type="button" data-snooze="30">稍后 30 分</button>
+        <button class="alert-btn alert-btn--primary" type="button" id="alertDone" data-i18n="aDone">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

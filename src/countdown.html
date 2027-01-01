@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chrono // 倒计时</title>
+  <link rel="stylesheet" href="countdown.css" />
+</head>
+<body>
+  <main class="cd" data-tauri-drag-region>
+    <button class="cd__close" id="closeBtn" type="button" aria-label="关闭">✕</button>
+    <ul class="cd__list" id="cdList"></ul>
+    <div class="cd__empty is-hidden" id="cdEmpty">
+      <span class="cd__empty-sig">暂无倒计时</span>
+      <span class="cd__empty-hint">在任务的高级选项里开启</span>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="countdown.js"></script>
+</body>
+</html>

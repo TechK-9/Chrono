@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>关闭 Chrono</title>
+  <link rel="stylesheet" href="confirm.css" />
+</head>
+<body>
+  <main class="confirm">
+    <header class="confirm__head">
+      <span class="confirm__signal"><i></i>关闭信号</span>
+      <span class="confirm__code">EXIT // 02</span>
+    </header>
+
+    <div class="confirm__body">
+      <h1 class="confirm__title">关闭 <em>CHRONO</em>？</h1>
+      <p class="confirm__desc">隐藏到托盘后应用会在后台继续计时，并在到点时弹出提醒；退出将停止所有提醒。</p>
+    </div>
+
+    <div class="confirm__actions">
+      <button class="btn btn--ghost" type="button" data-choice="cancel">取消</button>
+      <button class="btn" type="button" data-choice="minimize">隐藏到托盘</button>
+      <button class="btn btn--danger" type="button" data-choice="exit">退出主程序</button>
+    </div>
+
+    <footer class="confirm__foot">ESC 取消 ▸ M 隐藏 ▸ Q 退出</footer>
+  </main>
+  <script src="confirm.js"></script>
+</body>
+</html>
