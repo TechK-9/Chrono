@@ -8,7 +8,7 @@
 
 ![Chrono 主界面](docs/screenshots/main-zh.png)
 
-## ✨ 功能特性
+## 功能特性
 
 - **侧边栏工作台**：`全部提醒 / 今天 / 即将触发` 视图切换，标签筛选与侧栏直接新建标签，底部快速添加栏回车即建。
 - **灵活重复规则**：一次性、每天、每周、每月、固定间隔、时段内重复，时间精确到秒。
@@ -18,7 +18,7 @@
 - **中英双语**：设置内切换 `简体中文` / `English`，主界面、提醒弹窗与倒计时窗口实时同步并记忆。
 - **桌面原生体验**：单实例、系统托盘常驻、关闭最小化到托盘、开机自启（Windows / Linux）、JSON 数据导入导出。
 
-## 📥 下载安装
+## 下载安装
 
 前往 [**Releases**](https://github.com/TechK-9/Chrono/releases/latest) 下载对应平台的安装包（由 GitHub Actions 自动构建）：
 
@@ -28,9 +28,9 @@
 | Debian / Ubuntu (x86_64) | `Chrono_1.0.0_amd64.deb` |
 | Fedora / RHEL / openSUSE (x86_64) | `Chrono-1.0.0-1.x86_64.rpm` |
 
-> Windows 安装包未做商业签名，如触发 SmartScreen 提示，点击「更多信息 → 仍要运行」即可。
+> Windows 安装包未做商业签名，如触发 SmartScreen 提示，点击「更多信息 > 仍要运行」即可。
 
-## 🛠️ 本地开发
+## 本地开发
 
 环境要求：Node.js 22+、Rust（stable）以及对应平台的 Tauri 依赖（Linux 需 `libwebkit2gtk-4.1-dev`、`libayatana-appindicator3-dev` 等）。
 
@@ -45,6 +45,6 @@ npm run tauri:dev
 npm run tauri:build
 ```
 
-## 🏗️ 自动构建发布
+## 自动构建发布
 
 仓库内置 GitHub Actions 工作流 `.github/workflows/release.yml`：推送形如 `v*` 的标签（例如 `v1.0.0`）或在 Actions 页面手动触发 `workflow_dispatch`，即可并行在 `windows-latest` 与 `ubuntu-latest` 上构建安装包并发布到 GitHub Release。
