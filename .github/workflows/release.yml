@@ -62,13 +62,14 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Read release notes
+      - name: Read release notes from README
         id: notes
         shell: bash
         run: |
+          awk '/<!-- RELEASE_BODY_START -->/{flag=1;next}/<!-- RELEASE_BODY_END -->/{flag=0}flag' README.md > "$RUNNER_TEMP/release-body.md"
           {
             echo "body<<EOF_RELEASE_NOTES"
-            cat RELEASE_NOTES.md
+            cat "$RUNNER_TEMP/release-body.md"
             echo ""
             echo "EOF_RELEASE_NOTES"
           } >> "$GITHUB_OUTPUT"
